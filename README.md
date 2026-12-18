@@ -43,6 +43,20 @@ especially if it needs to work with A.I. and matrix multiplications,
 it is worth optimizing it to modern CPUs,  
 or even build for several CPUs and allow your users to download the ones that fits their CPU most.  
 
+<hr/>
+
+# 🍃🍂🥬🍁🍀
+
+correctness - to be cleared I've checked the bit positions against published `CPUID` references. The ones I could confirm include:
+
+- Leaf 1: `sse3` (ECX 0), `ssse3` (ECX 9), `sse4.1` (ECX 19), `sse4.2` (ECX 20), `avx` (ECX 28), `xsave` (ECX 26), `rdrand` (ECX 30), `movbe` (ECX 22), `popcnt` (ECX 23), `f16c` (ECX 29), `cmpxchg16b` (ECX 13), `sse` (EDX 25), and `sse2` (EDX 26) are all correct.
+
+- Leaf 7, subleaf 0: `bmi1` (EBX 3), `bmi2` (EBX 8), `avx2` (EBX 5), `avx512f` (EBX 16), `avx512dq` (EBX 17), `avx512cd` (EBX 28), `avx512bw` (EBX 30), `avx512vl` (EBX 31), `avx512ifma` (EBX 21), `clflushopt` (EBX 23), `clwb` (EBX 24), `sha` (EBX 29), `smep` (EBX 7), `smap` (EBX 20), `erms` (EBX 9), `rdseed` (EBX 18), `md_clear` (EDX 10), `serialize` (EDX 14), `pconfig` (EDX 18), `hybrid` (EDX 15), `fsrm` (EDX 4), `enqcmd` (ECX 29), `movdir64b` (ECX 28), `movdiri` (ECX 27), and `cldemote` (ECX 25) are correct.
+
+- Leaf 7, subleaf 1: `avx_vnni` (EAX 4), `avx512_bf16` (EAX 5), `avx_ifma` (EAX 23), `hreset` (EAX 22), `sha512` (EAX 0), `sm3` (EAX 1), `sm4` (EAX 2), `avx_ne_convert` (EDX 5), `avx_vnni_int8` (EDX 4), `avx_vnni_int16` (EDX 10), and `prefetchi` (EDX 14) are correct.
+
+I didn't see the exact bit numbers for a few probes in the search results (for example `avx512_bitalg`, `avx512_vbmi2`, `avx512_vnni`, `avx512_vpopcntdq`, `gfni`, `uintr`, and `waitpkg`). They match the standard layout as I know it, but they're worth a quick check against the Intel SDM if you want full certainty.
+
 <br/>
 <hr/>
 <br/>
