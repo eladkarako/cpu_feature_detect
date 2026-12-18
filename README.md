@@ -24,16 +24,16 @@ it can helps you figure out which compiler flags to set.
 #### ![](resources/logos/linux.png) Linux (gnu)
 - [![](resources/logos/64.png)x86_64-unknown-linux-gnu.zip](https://github.com/eladkarako/cpu_feature_detect/releases/latest/download/x86_64-unknown-linux-gnu.zip)
 - [![](resources/logos/32.png)i686-unknown-linux-gnu.zip](https://github.com/eladkarako/cpu_feature_detect/releases/latest/download/i686-unknown-linux-gnu.zip)
-- [![](resources/logos/64.png)aarch64-unknown-linux-gnu.zip](https://github.com/eladkarako/cpu_feature_detect/releases/latest/download/aarch64-unknown-linux-gnu.zip)
-- [![](resources/logos/32.png)armv7-unknown-linux-gnueabi.zip](https://github.com/eladkarako/cpu_feature_detect/releases/latest/download/armv7-unknown-linux-gnueabi.zip)
-- [![](resources/logos/32.png)armv7-unknown-linux-gnueabihf.zip](https://github.com/eladkarako/cpu_feature_detect/releases/latest/download/armv7-unknown-linux-gnueabihf.zip)
+- [![](resources/logos/arm64.png)aarch64-unknown-linux-gnu.zip](https://github.com/eladkarako/cpu_feature_detect/releases/latest/download/aarch64-unknown-linux-gnu.zip)
+- [![](resources/logos/arm7.png)armv7-unknown-linux-gnueabi.zip](https://github.com/eladkarako/cpu_feature_detect/releases/latest/download/armv7-unknown-linux-gnueabi.zip)
+- [![](resources/logos/arm7.png)armv7-unknown-linux-gnueabihf.zip](https://github.com/eladkarako/cpu_feature_detect/releases/latest/download/armv7-unknown-linux-gnueabihf.zip)
 
 #### ![](resources/logos/linux.png) Linux (musl 💪) 
 - [![](resources/logos/64.png)x86_64-unknown-linux-musl.zip](https://github.com/eladkarako/cpu_feature_detect/releases/latest/download/x86_64-unknown-linux-musl.zip)
 - [![](resources/logos/32.png)i686-unknown-linux-musl.zip](https://github.com/eladkarako/cpu_feature_detect/releases/latest/download/i686-unknown-linux-musl.zip)
-- [![](resources/logos/64.png)aarch64-unknown-linux-musl.zip](https://github.com/eladkarako/cpu_feature_detect/releases/latest/download/aarch64-unknown-linux-musl.zip)
-- [![](resources/logos/32.png)armv7-unknown-linux-musleabi.zip](https://github.com/eladkarako/cpu_feature_detect/releases/latest/download/armv7-unknown-linux-musleabi.zip)
-- [![](resources/logos/32.png)armv7-unknown-linux-musleabihf.zip](https://github.com/eladkarako/cpu_feature_detect/releases/latest/download/armv7-unknown-linux-musleabihf.zip)
+- [![](resources/logos/arm64.png)aarch64-unknown-linux-musl.zip](https://github.com/eladkarako/cpu_feature_detect/releases/latest/download/aarch64-unknown-linux-musl.zip)
+- [![](resources/logos/arm7.png)armv7-unknown-linux-musleabi.zip](https://github.com/eladkarako/cpu_feature_detect/releases/latest/download/armv7-unknown-linux-musleabi.zip)
+- [![](resources/logos/arm7.png)armv7-unknown-linux-musleabihf.zip](https://github.com/eladkarako/cpu_feature_detect/releases/latest/download/armv7-unknown-linux-musleabihf.zip)
 
 ### other
 - [![](resources/logos/txt.png)changelog.txt](https://github.com/eladkarako/cpu_feature_detect/releases/latest/download/changelog.txt)
