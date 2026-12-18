@@ -4,9 +4,46 @@ a small program to let you know which features (such as AVX2) your CPU supports,
 as well as giving you a tip on the compiler flags you may use when compiling your program  
 for this specific CPU.
 
+it can helps you figure out which compiler flags to set.
+
 <hr/>
 
-it can helps you figure out which compiler flags to set.
+### download - direct URLs
+
+#### ![](resources/logos/windows.png) Windows
+- [![](resources/logos/64.png)x86_64-pc-windows-msvc.zip](https://github.com/eladkarako/cpu_feature_detect/releases/latest/download/x86_64-pc-windows-msvc.zip)
+- [![](resources/logos/arm64.png)aarch64-pc-windows-msvc.zip](https://github.com/eladkarako/cpu_feature_detect/releases/latest/download/aarch64-pc-windows-msvc.zip)
+- [![](resources/logos/32.png)i686-pc-windows-msvc.zip](https://github.com/eladkarako/cpu_feature_detect/releases/latest/download/i686-pc-windows-msvc.zip)
+
+#### ![](resources/logos/android.png) Android (NDK `v30.0.16248370`, SDK `v21`)
+- [![](resources/logos/arm64.png)aarch64-linux-android.zip](https://github.com/eladkarako/cpu_feature_detect/releases/latest/download/aarch64-linux-android.zip)
+- [![](resources/logos/arm7.png)armv7-linux-androideabi.zip](https://github.com/eladkarako/cpu_feature_detect/releases/latest/download/armv7-linux-androideabi.zip)
+- [![](resources/logos/64.png)x86_64-linux-android.zip](https://github.com/eladkarako/cpu_feature_detect/releases/latest/download/x86_64-linux-android.zip)
+- [![](resources/logos/32.png)i686-linux-android.zip](https://github.com/eladkarako/cpu_feature_detect/releases/latest/download/i686-linux-android.zip)
+
+#### ![](resources/logos/linux.png) Linux (gnu)
+- [![](resources/logos/64.png)x86_64-unknown-linux-gnu.zip](https://github.com/eladkarako/cpu_feature_detect/releases/latest/download/x86_64-unknown-linux-gnu.zip)
+- [![](resources/logos/32.png)i686-unknown-linux-gnu.zip](https://github.com/eladkarako/cpu_feature_detect/releases/latest/download/i686-unknown-linux-gnu.zip)
+- [![](resources/logos/64.png)aarch64-unknown-linux-gnu.zip](https://github.com/eladkarako/cpu_feature_detect/releases/latest/download/aarch64-unknown-linux-gnu.zip)
+- [![](resources/logos/32.png)armv7-unknown-linux-gnueabi.zip](https://github.com/eladkarako/cpu_feature_detect/releases/latest/download/armv7-unknown-linux-gnueabi.zip)
+- [![](resources/logos/32.png)armv7-unknown-linux-gnueabihf.zip](https://github.com/eladkarako/cpu_feature_detect/releases/latest/download/armv7-unknown-linux-gnueabihf.zip)
+
+#### ![](resources/logos/linux.png) Linux (musl 💪) 
+- [![](resources/logos/64.png)x86_64-unknown-linux-musl.zip](https://github.com/eladkarako/cpu_feature_detect/releases/latest/download/x86_64-unknown-linux-musl.zip)
+- [![](resources/logos/32.png)i686-unknown-linux-musl.zip](https://github.com/eladkarako/cpu_feature_detect/releases/latest/download/i686-unknown-linux-musl.zip)
+- [![](resources/logos/64.png)aarch64-unknown-linux-musl.zip](https://github.com/eladkarako/cpu_feature_detect/releases/latest/download/aarch64-unknown-linux-musl.zip)
+- [![](resources/logos/32.png)armv7-unknown-linux-musleabi.zip](https://github.com/eladkarako/cpu_feature_detect/releases/latest/download/armv7-unknown-linux-musleabi.zip)
+- [![](resources/logos/32.png)armv7-unknown-linux-musleabihf.zip](https://github.com/eladkarako/cpu_feature_detect/releases/latest/download/armv7-unknown-linux-musleabihf.zip)
+
+### other
+- [![](resources/logos/txt.png)changelog.txt](https://github.com/eladkarako/cpu_feature_detect/releases/latest/download/changelog.txt)
+- [![](resources/logos/txt.png)version.txt](https://github.com/eladkarako/cpu_feature_detect/releases/latest/download/version.txt)
+
+</details>
+
+<hr/>
+<hr/>
+
 
 <hr/>
 
