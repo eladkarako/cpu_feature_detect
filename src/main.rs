@@ -280,6 +280,15 @@ const PROBES: &[Probe] = &[
         description: "AVX-512 vector neural network instructions",
     },
     Probe {
+        name: "avx_vnni",
+        leaf: 7,
+        subleaf: 1,
+        reg: Reg::Eax,
+        bit: 4,
+        os: OsNeeds::Avx,
+        description: "256-bit AVX-VNNI vector neural network instructions",
+    },
+    Probe {
         name: "vaes",
         leaf: 7,
         subleaf: 0,
