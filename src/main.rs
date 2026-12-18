@@ -1,49 +1,82 @@
+//! `cpu_feature_detect` reports which CPU features the current processor and
+//! operating system support, and suggests matching `rustc` target settings.
+//!
+//! Runtime detection uses CPUID and XGETBV on x86-64. The results are written
+//! to `cpu_report.txt` and printed to standard output, together with the
+//! features the compiler reports through `rustc --print target-features`.
+
 use std::fs;
 use std::process::Command;
 
 #[cfg(target_arch = "x86_64")]
 use std::arch::x86_64::{CpuidResult, __cpuid_count, _xgetbv};
 
+/// The CPUID output register that a [`Probe`] reads its bit from.
 #[derive(Clone, Copy)]
 enum Reg {
+    /// The EAX register.
     Eax,
+    /// The EBX register.
     Ebx,
+    /// The ECX register.
     Ecx,
+    /// The EDX register.
     Edx,
 }
 
+/// The operating system support a feature needs before it can be used.
 #[derive(Clone, Copy)]
 enum OsNeeds {
+    /// No OS support is required, so CPUID alone decides.
     Nothing,
+    /// SSE state must be enabled. This is always true on x86-64.
     Sse,
+    /// AVX state (YMM registers) must be enabled through XCR0.
     Avx,
+    /// AVX-512 state (ZMM registers and opmask) must be enabled through XCR0.
     Avx512,
 }
 
+/// A single CPUID bit to check, together with the OS support it depends on.
 #[cfg(target_arch = "x86_64")]
 struct Probe {
+    /// The feature name, as reported and as used in the level checks.
     name: &'static str,
+    /// The CPUID leaf (EAX input) to query.
     leaf: u32,
+    /// The CPUID subleaf (ECX input) to query.
     subleaf: u32,
+    /// The output register that holds the bit.
     reg: Reg,
+    /// The bit position within `reg`.
     bit: u32,
+    /// The OS support this feature requires.
     os: OsNeeds,
+    /// A short human-readable description of the feature.
     description: &'static str,
 }
 
+/// The result of checking one feature during detection.
 struct Feature {
+    /// The feature name.
     name: &'static str,
+    /// Whether the CPU and the operating system both support the feature.
     supported: bool,
+    /// A short human-readable description of the feature.
     description: &'static str,
 }
 
+/// The OS-enabled register state, read from XCR0.
 #[cfg(target_arch = "x86_64")]
 #[derive(Clone, Copy)]
 struct OsState {
+    /// True when the OS has enabled AVX state (XCR0 bits 1 and 2).
     avx: bool,
+    /// True when the OS has enabled AVX-512 state (XCR0 bits 1, 2, 5, 6 and 7).
     avx512: bool,
 }
 
+/// Every CPUID feature bit this tool checks.
 #[cfg(target_arch = "x86_64")]
 const PROBES: &[Probe] = &[
     Probe {
@@ -224,7 +257,7 @@ const PROBES: &[Probe] = &[
         reg: Reg::Edx,
         bit: 5,
         os: OsNeeds::Avx,
-        description: "Conversion between bfloat16, FP16, and FP32 formats that does not raise floating-point exceptions, useful for ML data pipelines",
+        description: "Conversions from bfloat16 and FP16 to FP32 that do not raise floating-point exceptions, useful for ML data pipelines",
     },
     Probe {
         name: "avx_vnni",
@@ -277,7 +310,7 @@ const PROBES: &[Probe] = &[
         subleaf: 0,
         reg: Reg::Ecx,
         bit: 25,
-        os: OsNeeds::None,
+        os: OsNeeds::Nothing,
         description: "Cache line demotion hint that moves a line from private caches to a shared cache level, reducing latency for other cores",
     },
     Probe {
@@ -286,7 +319,7 @@ const PROBES: &[Probe] = &[
         subleaf: 0,
         reg: Reg::Ebx,
         bit: 23,
-        os: OsNeeds::None,
+        os: OsNeeds::Nothing,
         description: "Optimized cache line flush (CLFLUSHOPT), which allows multiple cache line flushes to execute in parallel, used in persistent memory code",
     },
     Probe {
@@ -295,7 +328,7 @@ const PROBES: &[Probe] = &[
         subleaf: 0,
         reg: Reg::Ebx,
         bit: 24,
-        os: OsNeeds::None,
+        os: OsNeeds::Nothing,
         description: "Cache line write-back without eviction (CLWB), which writes dirty data to memory while keeping the line cached, used for persistent memory",
     },
     Probe {
@@ -313,7 +346,7 @@ const PROBES: &[Probe] = &[
         subleaf: 0,
         reg: Reg::Ecx,
         bit: 29,
-        os: OsNeeds::None,
+        os: OsNeeds::Nothing,
         description: "Enqueue commands (ENQCMD and ENQCMDS) to shared work queues, letting user-mode code submit work to accelerators such as Intel DSA",
     },
     Probe {
@@ -322,7 +355,7 @@ const PROBES: &[Probe] = &[
         subleaf: 0,
         reg: Reg::Ebx,
         bit: 9,
-        os: OsNeeds::None,
+        os: OsNeeds::Nothing,
         description: "Enhanced REP MOVSB and REP STOSB, which give fast memory copies and fills for larger blocks without hand-written SIMD loops",
     },
     Probe {
@@ -349,7 +382,7 @@ const PROBES: &[Probe] = &[
         subleaf: 0,
         reg: Reg::Ebx,
         bit: 0,
-        os: OsNeeds::None,
+        os: OsNeeds::Nothing,
         description: "User-mode access to the FS and GS base registers (RDFSBASE, WRFSBASE, RDGSBASE, WRGSBASE), which speeds up thread-local storage switches",
     },
     Probe {
@@ -358,7 +391,7 @@ const PROBES: &[Probe] = &[
         subleaf: 0,
         reg: Reg::Edx,
         bit: 4,
-        os: OsNeeds::None,
+        os: OsNeeds::Nothing,
         description: "Fast short REP MOVSB, which makes REP MOVSB efficient for small copies of only a few dozen bytes",
     },
     Probe {
@@ -367,7 +400,7 @@ const PROBES: &[Probe] = &[
         subleaf: 0,
         reg: Reg::Edx,
         bit: 24,
-        os: OsNeeds::None,
+        os: OsNeeds::Nothing,
         description: "FXSAVE and FXRSTOR instructions, which save and restore the x87 FPU, MMX, and SSE state in a fixed-size area",
     },
     Probe {
@@ -385,7 +418,7 @@ const PROBES: &[Probe] = &[
         subleaf: 1,
         reg: Reg::Eax,
         bit: 22,
-        os: OsNeeds::None,
+        os: OsNeeds::Nothing,
         description: "HRESET instruction for resetting history state in the CPU's branch predictor, used by the OS to isolate workloads from each other",
     },
     Probe {
@@ -394,7 +427,7 @@ const PROBES: &[Probe] = &[
         subleaf: 0,
         reg: Reg::Edx,
         bit: 15,
-        os: OsNeeds::None,
+        os: OsNeeds::Nothing,
         description: "Hybrid CPU design flag indicating that the processor mixes core types, such as performance and efficiency cores",
     },
     Probe {
@@ -412,7 +445,7 @@ const PROBES: &[Probe] = &[
         subleaf: 0,
         reg: Reg::Edx,
         bit: 10,
-        os: OsNeeds::None,
+        os: OsNeeds::Nothing,
         description: "VERW-based buffer clearing support, used by the OS to mitigate speculative execution data leaks such as MDS",
     },
     Probe {
@@ -430,7 +463,7 @@ const PROBES: &[Probe] = &[
         subleaf: 0,
         reg: Reg::Ecx,
         bit: 28,
-        os: OsNeeds::None,
+        os: OsNeeds::Nothing,
         description: "Direct 64-byte stores (MOVDIR64B) that write a full cache line to memory or a device without polluting the cache",
     },
     Probe {
@@ -439,7 +472,7 @@ const PROBES: &[Probe] = &[
         subleaf: 0,
         reg: Reg::Ecx,
         bit: 27,
-        os: OsNeeds::None,
+        os: OsNeeds::Nothing,
         description: "Direct 4-byte or 8-byte stores (MOVDIRI) that write to memory or a device while bypassing the cache",
     },
     Probe {
@@ -457,7 +490,7 @@ const PROBES: &[Probe] = &[
         subleaf: 0,
         reg: Reg::Edx,
         bit: 18,
-        os: OsNeeds::None,
+        os: OsNeeds::Nothing,
         description: "Platform configuration instruction (PCONFIG) for managing memory encryption keys, used by trusted execution environments",
     },
     Probe {
@@ -475,7 +508,7 @@ const PROBES: &[Probe] = &[
         subleaf: 1,
         reg: Reg::Edx,
         bit: 14,
-        os: OsNeeds::None,
+        os: OsNeeds::Nothing,
         description: "Instruction cache prefetch hints (PREFETCHIT0 and PREFETCHIT1), which request that code lines be loaded into the instruction cache ahead of use",
     },
     Probe {
@@ -502,7 +535,7 @@ const PROBES: &[Probe] = &[
         subleaf: 0,
         reg: Reg::Edx,
         bit: 14,
-        os: OsNeeds::None,
+        os: OsNeeds::Nothing,
         description: "SERIALIZE instruction, which drains the instruction pipeline without the cost of a serializing branch or fence",
     },
     Probe {
@@ -547,7 +580,7 @@ const PROBES: &[Probe] = &[
         subleaf: 0,
         reg: Reg::Ebx,
         bit: 20,
-        os: OsNeeds::None,
+        os: OsNeeds::Nothing,
         description: "Supervisor mode access prevention, which stops the kernel from accidentally reading or writing user-space memory",
     },
     Probe {
@@ -556,7 +589,7 @@ const PROBES: &[Probe] = &[
         subleaf: 0,
         reg: Reg::Ebx,
         bit: 7,
-        os: OsNeeds::None,
+        os: OsNeeds::Nothing,
         description: "Supervisor mode execution prevention, which stops the kernel from executing code located in user-space memory",
     },
     Probe {
@@ -619,7 +652,7 @@ const PROBES: &[Probe] = &[
         subleaf: 0,
         reg: Reg::Edx,
         bit: 5,
-        os: OsNeeds::None,
+        os: OsNeeds::Nothing,
         description: "User-level interrupt delivery, which lets user-mode code receive interrupts without a kernel round trip",
     },
     Probe {
@@ -646,7 +679,7 @@ const PROBES: &[Probe] = &[
         subleaf: 0,
         reg: Reg::Ecx,
         bit: 5,
-        os: OsNeeds::None,
+        os: OsNeeds::Nothing,
         description: "User-mode wait instructions (UMONITOR, UMWAIT, TPAUSE) for low-power waiting without a kernel transition",
     },
     Probe {
@@ -655,12 +688,15 @@ const PROBES: &[Probe] = &[
         subleaf: 0,
         reg: Reg::Ecx,
         bit: 26,
-        os: OsNeeds::None,
+        os: OsNeeds::Nothing,
         description: "XSAVE and XRSTOR instructions for saving and restoring extended processor state such as AVX and AVX-512 registers",
     },
 ];
 
-/// Safe wrapper for CPUID. CPUID exists on every x86-64 CPU.
+/// Runs CPUID for the given leaf and subleaf.
+///
+/// The `unused_unsafe` lint is allowed because some toolchains mark the
+/// intrinsic as safe, which would make the explicit `unsafe` block redundant.
 #[cfg(target_arch = "x86_64")]
 #[allow(unused_unsafe)]
 fn cpuid(
@@ -670,14 +706,20 @@ fn cpuid(
     unsafe { __cpuid_count(leaf, subleaf) }
 }
 
-/// Safe wrapper for the OSXSAVE bit (CPUID leaf 1, ECX bit 27).
+/// Returns true when the OS has enabled XSAVE (CPUID.1:ECX bit 27).
+///
+/// XGETBV may only be executed when this bit is set. Otherwise it raises an
+/// invalid-opcode fault.
 #[cfg(target_arch = "x86_64")]
 fn osxsave_enabled() -> bool {
     cpuid(1, 0).ecx & (1 << 27) != 0
 }
 
-/// Safe wrapper for XGETBV(0). Returns 0 when XSAVE is not enabled by the OS,
-/// because executing XGETBV in that state would fault.
+/// Reads XCR0, the register that records which processor state the OS has
+/// enabled.
+///
+/// Returns 0 when XGETBV is unavailable, so every OS-dependent feature is
+/// reported as unsupported.
 #[cfg(target_arch = "x86_64")]
 #[allow(unused_unsafe)]
 fn xgetbv0() -> u64 {
@@ -688,13 +730,18 @@ fn xgetbv0() -> u64 {
     }
 }
 
-/// Reads the highest standard and extended leaves the CPU supports.
+/// Returns the highest basic leaf and the highest extended leaf the CPU
+/// supports.
+///
+/// Leaves above these limits must not be queried, because their results are
+/// undefined.
 #[cfg(target_arch = "x86_64")]
 fn max_leaves() -> (u32, u32) {
     (cpuid(0, 0).eax, cpuid(0x8000_0000, 0).eax)
 }
 
-/// Reads XCR0 and reports whether the OS saves AVX and AVX-512 register state.
+/// Reads the OS state from XCR0 and works out whether AVX and AVX-512 state
+/// are enabled.
 #[cfg(target_arch = "x86_64")]
 fn os_state() -> OsState {
     let xcr0 = xgetbv0();
@@ -704,7 +751,9 @@ fn os_state() -> OsState {
     }
 }
 
-/// Checks the CPU bit for one probe, if the leaf exists.
+/// Checks a single CPUID bit, ignoring OS support.
+///
+/// Returns false when the leaf is beyond the CPU's supported range.
 #[cfg(target_arch = "x86_64")]
 fn cpu_has(
     p: &Probe,
@@ -719,6 +768,7 @@ fn cpu_has(
     if p.leaf > max {
         return false;
     }
+
     let r = cpuid(p.leaf, p.subleaf);
     let value = match p.reg {
         Reg::Eax => r.eax,
@@ -729,7 +779,7 @@ fn cpu_has(
     (value >> p.bit) & 1 == 1
 }
 
-/// Checks whether the OS state allows the feature's registers to be used.
+/// Returns true when the OS state required by a feature is enabled.
 #[cfg(target_arch = "x86_64")]
 fn os_allows(
     need: OsNeeds,
@@ -743,7 +793,7 @@ fn os_allows(
     }
 }
 
-/// Builds the report entry for one probe.
+/// Combines the CPU bit and the OS check into one [`Feature`] result.
 #[cfg(target_arch = "x86_64")]
 fn probe_feature(
     p: &Probe,
@@ -759,6 +809,7 @@ fn probe_feature(
     }
 }
 
+/// Runs every probe in [`PROBES`] and returns the results in the same order.
 #[cfg(target_arch = "x86_64")]
 fn detect_features() -> Vec<Feature> {
     let (max_leaf, max_ext_leaf) = max_leaves();
@@ -769,12 +820,16 @@ fn detect_features() -> Vec<Feature> {
         .collect()
 }
 
+/// Returns an empty list on architectures other than x86-64, because no
+/// probes are defined for them.
 #[cfg(not(target_arch = "x86_64"))]
 fn detect_features() -> Vec<Feature> {
     Vec::new()
 }
 
-/// Runs `rustc --print target-features` and returns its output or an error message.
+/// Runs `rustc --print target-features` and returns its output.
+///
+/// If the command fails, the returned string describes the error instead.
 fn rustc_target_features() -> String {
     match Command::new("rustc")
         .args(["--print", "target-features"])
@@ -791,6 +846,7 @@ fn rustc_target_features() -> String {
     }
 }
 
+/// Returns true when a feature with the given name was detected as supported.
 fn is_supported(
     features: &[Feature],
     name: &str,
@@ -800,6 +856,7 @@ fn is_supported(
         .any(|f| f.name == name && f.supported)
 }
 
+/// Returns true when every named feature was detected as supported.
 fn all_supported(
     features: &[Feature],
     names: &[&str],
@@ -809,7 +866,11 @@ fn all_supported(
         .all(|n| is_supported(features, n))
 }
 
-/// Picks the highest x86-64 level whose listed features are all present.
+/// Picks the highest x86-64 microarchitecture level whose features are all
+/// present.
+///
+/// The level names follow the x86-64 psABI levels (v2, v3 and v4). If no
+/// level matches, the function returns the baseline `x86-64`.
 fn suggest_level(features: &[Feature]) -> &'static str {
     const V2: &[&str] = &[
         "sse3",
@@ -842,6 +903,11 @@ fn suggest_level(features: &[Feature]) -> &'static str {
     }
 }
 
+/// Builds the full text report that is written to `cpu_report.txt` and
+/// printed to the console.
+///
+/// The report contains the runtime feature table, the compiler's target
+/// features, and the suggested `rustflags` settings.
 fn build_report(features: &[Feature]) -> String {
     let mut lines: Vec<String> = Vec::new();
 
@@ -886,6 +952,7 @@ fn build_report(features: &[Feature]) -> String {
     lines.push(format!(
         "    rustflags = [\"-C\", \"target-cpu={level}\"]"
     ));
+
     if is_supported(features, "avx2") {
         lines.push("  To enable only AVX2 instead:".into());
         lines.push(
@@ -894,6 +961,7 @@ fn build_report(features: &[Feature]) -> String {
         );
     }
     lines.push(String::new());
+
     lines.push(
         "Note: the level check covers only the features listed in this report. \
          Use a lower level if the compiler reports a missing feature."
@@ -903,6 +971,12 @@ fn build_report(features: &[Feature]) -> String {
     lines.join("\n")
 }
 
+/// Detects the CPU features, writes the report to `cpu_report.txt`, and
+/// prints it to standard output.
+///
+/// # Errors
+///
+/// Returns an error if `cpu_report.txt` cannot be written.
 fn main() -> std::io::Result<()> {
     let features = detect_features();
     let report = build_report(&features);
@@ -910,5 +984,6 @@ fn main() -> std::io::Result<()> {
     fs::write("cpu_report.txt", &report)?;
     print!("{report}");
     println!("\nReport written to cpu_report.txt");
+
     Ok(())
 }
