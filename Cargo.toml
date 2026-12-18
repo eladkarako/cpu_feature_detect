@@ -1,15 +1,15 @@
 [package]
-name = "cpu_feature_detect"
-description = "report which features your current CPU supports, it helps you to include them in your compiler flags."
-version = "26.12.18"
-edition = "2024"
 authors = ["Elad Karako <eladkarako@gmail.com>"]
 categories = ["command-line-utilities", "cpu"]
+description = "report which features your current CPU supports, it helps you to include them in your compiler flags."
 documentation = "https://github.com/eladkarako/cpu_feature_detect#readme"
+edition = "2024"
 keywords = ["cpu", "cli"]
-repository = "https://github.com/eladkarako/cpu_feature_detect"
+name = "cpu_feature_detect"
 readme = "README.md"
+repository = "https://github.com/eladkarako/cpu_feature_detect"
 rust-version = "1.93.0"
+version = "26.12.19"
 
 [dependencies]
 
