@@ -15,6 +15,7 @@ enum Reg {
 #[derive(Clone, Copy)]
 enum OsNeeds {
     Nothing,
+    Sse,
     Avx,
     Avx512,
 }
@@ -736,6 +737,7 @@ fn os_allows(
 ) -> bool {
     match need {
         OsNeeds::Nothing => true,
+        OsNeeds::Sse => true,
         OsNeeds::Avx => os.avx,
         OsNeeds::Avx512 => os.avx && os.avx512,
     }
