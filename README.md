@@ -96,11 +96,11 @@ I didn't see the exact bit numbers for a few probes in the search results (for e
 <br/>
 <hr/>
 
-<img width="200" src="resources/logos/futurama_bender_cold.gif" />
+<img src="resources/logos/futurama_bender_cold.gif" />
 
-<img width="200" src="resources/logos/futurama_bender_cpus.gif" />
+<img src="resources/logos/futurama_bender_cpus.gif" />
 
-<img width="200" src="resources/logos/futurama_bender_hydro_electric.gif" />
+<img src="resources/logos/futurama_bender_hydro_electric.gif" />
 
 <hr/>
 
