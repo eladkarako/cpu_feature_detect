@@ -1,4 +1,4 @@
-# `CPU feature detect`
+<h1><img width="48" src="resources/logos/app.png" /> <code>CPU feature detect</code></h1>
 
 a small program to let you know which features (such as AVX2) your CPU supports,  
 as well as giving you a tip on the compiler flags you may use when compiling your program  
@@ -41,7 +41,6 @@ it can helps you figure out which compiler flags to set.
 
 </details>
 
-<hr/>
 <hr/>
 
 
@@ -96,6 +95,13 @@ I didn't see the exact bit numbers for a few probes in the search results (for e
 
 <br/>
 <hr/>
-<br/>
+
+<img width="200" src="resources/logos/futurama_bender_cold.gif" />
+
+<img width="200" src="resources/logos/futurama_bender_cpus.gif" />
+
+<img width="200" src="resources/logos/futurama_bender_hydro_electric.gif" />
+
+<hr/>
 
 https://paypal.me/31adkarak0
